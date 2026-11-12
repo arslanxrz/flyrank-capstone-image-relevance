@@ -1,0 +1,37 @@
+[
+    {
+        "id": 1,
+        "title": "A Roe Deer in Its Natural Forest Habitat",
+        "body": "A beautiful roe deer stands quietly among the lush green vegetation of the forest. With its delicate antlers and alert eyes, this graceful woodland animal perfectly blends into its peaceful natural surroundings."
+    },
+    
+    {
+        "id": 2,
+        "title": "A Bear Enjoying a Relaxing Moment in the Grass",
+        "body": "Taking a peaceful break in the grass, this adorable bear looks like it's enjoying a quiet moment in nature. Sometimes, all we need is a little sunshine, fresh air, and time to relax!"
+    },
+
+        
+    {
+        "id": 3, 
+        "title": "The behavior of red foxes",
+        "body": "Red foxes hunt alone at dusk and are known for their pouncing technique in snow."
+    },
+
+    {
+        "id": 4,
+        "title": "The Majestic Grey Wolf",
+        "body": "A beautiful grey wolf rests peacefully on the green grass in a woodland setting. Its thick grey fur, sharp eyes, and calm posture highlight the beauty and strength of this magnificent wild animal."
+    },
+    {
+        "id":5,
+        "title":"A Happy Dog Playing by the Seashore",
+        "body":"A cheerful, fluffy brown dog joyfully plays in the foamy waves along a beautiful beach. With its tongue out and tail wagging, the dog enjoys the refreshing ocean water under a warm, golden sunset."
+    },
+
+    {
+        "id": 99,
+        "title": "Penguins of Antarctica",
+        "body": "Emperor penguins huddle together to survive the polar winter."
+    }
+]

@@ -1,0 +1,26 @@
+from typing import Literal
+from pydantic import BaseModel , field_validator , Field
+
+Category = Literal["animal", "landscape", "object", "food", "other"]
+SubjectKey = Literal["red fox", "gray wolf", "dog", "bear", "deer", "other"]
+
+class ImageAnalysis(BaseModel):
+    subject : str = Field(min_length=1,description="The primary subject, in plain words")
+    subject_key: SubjectKey = Field(description="Closest match from the allowed list, or 'other'")
+    category : Category = Field(description="General Category from the allowed list")
+    attribute : list[str] = Field(min_length = 1, description="Visual attribute or tags")
+    caption: str = Field(min_length=1, description="One-sentence description of the image")
+    confidence: float = Field(ge=0.0, le=1.0, description="Confidence between 0.0 and 1.0")
+
+    @field_validator("subject" , "subject_key", "category" , mode="before")
+    @classmethod
+    def clean_text(cls,v):
+        return v.strip().lower() if isinstance(v,str) else v
+
+    @field_validator("attribute")
+    @classmethod
+    def clean_attribute(cls , v:list[str]->list[str]):
+        cleaned = [a.strip().lower() for a in v if a and a.strip()]
+        if not cleaned:
+            raise ValueError("attributes must contain at least one non-blank item")
+        return cleaned

@@ -1,37 +1,72 @@
 [
-    {
-        "id": 1,
-        "title": "A Roe Deer in Its Natural Forest Habitat",
-        "body": "A beautiful roe deer stands quietly among the lush green vegetation of the forest. With its delicate antlers and alert eyes, this graceful woodland animal perfectly blends into its peaceful natural surroundings."
-    },
-    
-    {
-        "id": 2,
-        "title": "A Bear Enjoying a Relaxing Moment in the Grass",
-        "body": "Taking a peaceful break in the grass, this adorable bear looks like it's enjoying a quiet moment in nature. Sometimes, all we need is a little sunshine, fresh air, and time to relax!"
-    },
-
-        
-    {
-        "id": 3, 
-        "title": "The behavior of red foxes",
-        "body": "Red foxes hunt alone at dusk and are known for their pouncing technique in snow."
-    },
-
-    {
-        "id": 4,
-        "title": "The Majestic Grey Wolf",
-        "body": "A beautiful grey wolf rests peacefully on the green grass in a woodland setting. Its thick grey fur, sharp eyes, and calm posture highlight the beauty and strength of this magnificent wild animal."
-    },
-    {
-        "id":5,
-        "title":"A Happy Dog Playing by the Seashore",
-        "body":"A cheerful, fluffy brown dog joyfully plays in the foamy waves along a beautiful beach. With its tongue out and tail wagging, the dog enjoys the refreshing ocean water under a warm, golden sunset."
-    },
-
-    {
-        "id": 99,
-        "title": "Penguins of Antarctica",
-        "body": "Emperor penguins huddle together to survive the polar winter."
-    }
+        {
+            "id": 1, 
+            "title": "A Roe Deer in Its Natural Forest Habitat",
+            "body": "A beautiful roe deer stands quietly among the lush green vegetation of the forest. With its delicate antlers and alert eyes, this graceful woodland animal blends into its surroundings."
+        },
+        {
+            "id": 2, 
+            "title": "A Bear Sitting Up in the Grass",
+            "body": "A large brown bear sits on a grassy lawn with its head tilted upward, sniffing the air. Its thick dark coat and heavy paws show how powerful these animals are, even while relaxing."
+        },
+        {
+            "id": 3, 
+            "title": "Two Red Foxes by an Autumn Pond",
+            "body": "Two red foxes meet on the muddy bank of a pond, their bushy tails raised in the low light. Fallen leaves float on the water, which reflects both animals."
+        },
+        {
+            "id": 4, 
+            "title": "The Majestic Grey Wolf",
+            "body": "A grey wolf rests on a small grassy mound in a woodland, staring calmly at the camera. Its thick dark fur and sharp amber eyes show the strength of this wild animal."
+        },
+        {
+            "id": 5, 
+            "title": "A Happy Dog Playing by the Seashore",
+            "body": "A cheerful brown dog splashes through the foamy waves of a beach. With its tongue out and ears flying, it enjoys the water under a soft sunset sky."
+        },
+        {
+            "id": 6, 
+            "title": "A Young Fawn Grazing at the Forest Edge",
+            "body": "A spotted fawn bends down to nibble grass beside a quiet paved path. Its white spots and long thin legs show it is only a few months old."
+        },
+        {
+            "id": 7, 
+            "title": "A Thoughtful Brown Bear Behind a Fallen Log",
+            "body": "A shaggy brown bear rests its chin near a log in an autumn woodland, looking off into the distance. Warm orange leaves and a soft background give the portrait a gentle mood."
+        },
+        {
+            "id": 8, 
+            "title": "A Red Fox on a Snowy Ridge",
+            "body": "A red fox stands on a snow-covered ridge, its fur glowing orange in the last golden light of the day. Its black-tipped ears and bushy tail stand out against the cold blue background."
+        },
+        {
+            "id": 9, 
+            "title": "A Street Dog Watching Beside the River",
+            "body": "A lean tan dog with floppy ears stands on rocky ground beside a still pool. The water reflects the trees behind, and the dog watches something just out of view."
+        },
+        {
+            "id": 10, 
+            "title": "A Golden Jackal on a Red Dirt Track",
+            "body": "A golden jackal walks toward the camera along a bare red-earth trail, its grey-and-tan coat catching strips of sunlight between long shadows."
+        },
+        {
+            "id": 11, 
+            "title": "A Dark-Coated Canine Resting on a Hill",
+            "body": "A large wild canine with a dark grey coat lies on a grassy hill, watching quietly with its paws stretched out in front. Tree trunks fill the soft green background."
+        },
+        {
+            "id": 12, 
+            "title": "A Red Fox Crossing Desert Dunes",
+            "body": "A red fox trots across the rolling sand dunes of a dry desert, leaving a line of paw prints behind it under a harsh midday sun."
+        },
+        {
+            "id": 13, 
+            "title": "A Red Fox Trotting Through Falling Snow",
+            "body": "Snowflakes drift down as a red fox trots across a fallen log in a snowy thicket. Bare branches covered in white frost surround the animal, and its orange coat is the only bright color in the scene."
+        },
+        {
+            "id": 99, 
+            "title": "Penguins of Antarctica",
+            "body": "Emperor penguins huddle together to survive the polar winter."
+        }
 ]

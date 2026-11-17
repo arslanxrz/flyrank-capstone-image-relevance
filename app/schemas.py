@@ -2,7 +2,7 @@ from typing import Literal
 from pydantic import BaseModel , field_validator , Field
 
 Category = Literal["animal", "landscape", "object", "food", "other"]
-SubjectKey = Literal["red fox", "gray wolf", "dog", "bear", "deer", "other"]
+SubjectKey = Literal["red fox", "gray wolf", "dog", "jackal" , "bear", "deer", "other"]
 
 class ImageAnalysis(BaseModel):
     subject : str = Field(min_length=1,description="The primary subject, in plain words")
@@ -19,7 +19,7 @@ class ImageAnalysis(BaseModel):
 
     @field_validator("attribute")
     @classmethod
-    def clean_attribute(cls , v:list[str]->list[str]):
+    def clean_attribute(cls , v:list[str])->list[str]:
         cleaned = [a.strip().lower() for a in v if a and a.strip()]
         if not cleaned:
             raise ValueError("attributes must contain at least one non-blank item")

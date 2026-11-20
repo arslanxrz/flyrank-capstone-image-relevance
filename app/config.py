@@ -1,5 +1,6 @@
 import os
 from dotenv import load_dotenv
+from pathlib import Path
 
 load_dotenv()
 
@@ -12,3 +13,11 @@ MAX_CALLS = int(os.getenv("MAX_CALLS" , "100"))
 CONF_THRESHOLD = float(os.getenv("CONF_THRESHOLD" , "0.6"))
 
 GEMINI_VISION_MODEL = os.getenv("GEMINI_VISION_MODEL" , "")
+
+PRICE_PER_1M_INPUT = float(os.getenv("PRICE_PER_1M_INPUT", "0"))
+
+PRICE_PER_1M_OUTPUT = float(os.getenv("PRICE_PER_1M_OUTPUT", "0"))
+
+CALL_DELAY_SECONDS = float(os.getenv("CALL_DELAY_SECONDS", "4"))
+
+IMAGES_DIR = Path(__file__).resolve().parent.parent / "data" / "images"

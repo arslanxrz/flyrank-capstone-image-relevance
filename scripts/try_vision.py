@@ -1,17 +1,8 @@
 import sys
 from pathlib import Path
+from app.services.vision import describe_image
 
-from pydantic import ValidationError
-
-from app.schemas import ImageAnalysis
-from app.services.vision import call_model
-
-path = Path(sys.argv[1])
-print(path)
-text, in_tok, out_tok = call_model(path)
-print("RAW:", text)
-print("TOKENS:", in_tok, out_tok)
-try:
-    print(ImageAnalysis.model_validate_json(text))
-except ValidationError as error:
-    print("INVALID:", error)
+result = describe_image(Path(sys.argv[1]))
+print(result.analysis if result.analysis else f"FAILED: {result.error}")
+for call in result.calls:
+    print(call)

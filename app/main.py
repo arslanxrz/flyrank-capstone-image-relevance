@@ -2,15 +2,25 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
+from app.api import costs, jobs
+from app.repository import jobs as jobs_repo
+from app.repository.db import connect
 from app.repository.migrate import run_migrations
+import logging
+
+logging.basicConfig(level=logging.INFO)
 
 @asynccontextmanager
-async def lifespan(app:FastAPI):
+async def lifespan(app: FastAPI):
     run_migrations()
+    with connect() as conn:
+        jobs_repo.fail_stale(conn)
     yield
 
 app = FastAPI(title="Image Relevance Engine", lifespan=lifespan)
+app.include_router(jobs.router)
+app.include_router(costs.router)
 
 @app.get("/health")
 def health():
-    return {"status":"Ok"}
+    return {"status":"ok"}

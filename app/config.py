@@ -21,3 +21,5 @@ PRICE_PER_1M_OUTPUT = float(os.getenv("PRICE_PER_1M_OUTPUT", "0"))
 CALL_DELAY_SECONDS = float(os.getenv("CALL_DELAY_SECONDS", "4"))
 
 IMAGES_DIR = Path(__file__).resolve().parent.parent / "data" / "images"
+
+SIM_THRESHOLD = float(os.getenv("SIM_THRESHOLD" , "0.60"))

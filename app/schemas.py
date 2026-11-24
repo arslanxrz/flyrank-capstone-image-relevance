@@ -24,3 +24,8 @@ class ImageAnalysis(BaseModel):
         if not cleaned:
             raise ValueError("attributes must contain at least one non-blank item")
         return cleaned
+
+class PostIn(BaseModel):
+    id: int
+    title: str = Field(min_length=1)
+    body: str = Field(min_length=1)

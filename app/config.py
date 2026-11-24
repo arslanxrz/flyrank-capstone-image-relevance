@@ -23,3 +23,7 @@ CALL_DELAY_SECONDS = float(os.getenv("CALL_DELAY_SECONDS", "4"))
 IMAGES_DIR = Path(__file__).resolve().parent.parent / "data" / "images"
 
 SIM_THRESHOLD = float(os.getenv("SIM_THRESHOLD" , "0.60"))
+
+GEMINI_EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "")
+
+EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "1"))

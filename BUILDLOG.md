@@ -35,3 +35,21 @@ How an AI assistant (Claude) was used on this project: where it helped, where it
 - Only one image, the blurry street lights (`hard_01`), was marked `low_confidence` (confidence 0.1). Every other image got 0.88 to 0.99, so the model's self-reported confidence barely separates good images from questionable ones.
 - The golden jackal was tagged `jackal`, not `red fox`.
 - Many logged calls were failed `429` attempts, which are recorded in `ai_calls`.
+
+## Phase 3: Matching engine
+
+**Where AI helped**
+- Proposed the guard design: three ordered checks (subject, similarity, image confidence), kept in a module with no database or HTTP code so it can be tested directly.
+
+
+**Where it was wrong**
+- **Batching.** The first embedding service sent several texts in one request and expected one vector per text. With `gemini-embedding-2`, three texts came back as a single vector, apparently combined into one. The service had a check that the number of vectors matches the number of texts, so it failed immediately with a clear message instead of storing identical vectors for different texts.
+  - Fix: one text per request. This costs more calls (about 54 for 14 posts and 40 images), which is acceptable.
+  - I kept `gemini-embedding-2` and did not switch to `gemini-embedding-001`, because the test showed the model itself works well with one text per request.
+
+**What I observed**
+- First test, using a post-style query and two image-style descriptions: the fox image scored 0.861 and the dog image scored 0.657. Vector size is 3072.
+- The dog score is above the placeholder similarity threshold of 0.60, so similarity alone would not reject a dog for a fox post. This is why the subject check comes first. The real threshold is tuned in Phase 4 with the eval set.
+
+**Limitation**
+- The embedding API response does not report token usage, so `input_tokens` in `ai_calls` for embeddings is an estimate (characters divided by 4). Cost is 0 on the free tier either way.

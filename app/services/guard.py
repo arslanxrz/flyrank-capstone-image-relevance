@@ -2,6 +2,8 @@ from dataclasses import dataclass
 
 from app.config import CONF_THRESHOLD , SIM_THRESHOLD
 
+UNSPECIFIED = "unspecified"
+
 @dataclass(frozen=True)
 class GuardResult:
     accepted : bool
@@ -20,7 +22,12 @@ def check_candidate(
     expected = expected_subject.strip().lower()
     detected = image_subject.strip().lower()
 
-    if expected != "other" and detected !=expected:
+    if expected == "other":
+        return GuardResult(
+            False, "subject",
+            "Subject not covered: the post is about something the image library cannot identify",
+        )
+    if expected != UNSPECIFIED and detected != expected:
         return GuardResult(
             False, "subject",
             f"Subject mismatch: expected {expected}, detected {detected}",

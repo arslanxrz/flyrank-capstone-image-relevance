@@ -1,4 +1,4 @@
-from app.services.guard import check_candidate
+from app.services.guard import UNSPECIFIED, check_candidate
 
 
 def run(**overrides):
@@ -46,12 +46,12 @@ def test_subject_check_runs_first():
 
 
 def test_unspecific_post_skips_subject_check():
-    result = run(expected_subject="other", image_subject="wolf")
+    result = run(expected_subject=UNSPECIFIED, image_subject="wolf")
     assert result.accepted
 
 
 def test_unspecific_post_still_checks_similarity():
-    result = run(expected_subject="other", image_subject="wolf", similarity=0.30)
+    result = run(expected_subject=UNSPECIFIED, image_subject="wolf", similarity=0.30)
     assert result.check == "similarity"
 
 
@@ -63,3 +63,8 @@ def test_specific_post_rejects_image_tagged_other():
 def test_threshold_boundary_is_accepted():
     result = run(similarity=0.60, image_confidence=0.60)
     assert result.accepted
+
+def test_post_about_uncovered_subject_rejects_everything():
+    result = run(expected_subject="other", image_subject="other", similarity=0.95)
+    assert not result.accepted
+    assert result.check == "subject"

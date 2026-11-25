@@ -24,9 +24,14 @@ def get_job(conn, job_id: int):
     return conn.execute("SELECT * FROM jobs WHERE id = %s", (job_id,)).fetchone()
 
 
-def running_job(conn):
+# def running_job(conn):
+#     return conn.execute(
+#         "SELECT id FROM jobs WHERE kind = 'classify' AND status = 'running' LIMIT 1"
+#     ).fetchone()
+
+def running_job(conn, kind: str):
     return conn.execute(
-        "SELECT id FROM jobs WHERE kind = 'classify' AND status = 'running' LIMIT 1"
+        "SELECT id FROM jobs WHERE kind = %s AND status = 'running' LIMIT 1", (kind,)
     ).fetchone()
 
 

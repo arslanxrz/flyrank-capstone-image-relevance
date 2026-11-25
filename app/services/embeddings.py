@@ -106,3 +106,12 @@ def embed_texts(texts: list[str]) -> EmbedResult:
 def embed_text(text: str) -> EmbedResult:
     """The normal way to embed with gemini-embedding-2: one text per request."""
     return embed_texts([text])
+
+def image_text(row:dict) -> str:
+    """row needs: subject, caption, attributes."""
+    attributes = ", ".join(row["attributes"] or [])
+    return format_document(f"{row['caption']} Attributes: {attributes}", title=row["subject"])
+
+def post_text(row: dict) -> str:
+    """row needs: title, body."""
+    return format_query(f"{row['title']}. {row['body']}")

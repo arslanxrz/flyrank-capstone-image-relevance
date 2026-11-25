@@ -6,19 +6,30 @@ from app.repository import images as images_repo
 from app.repository import jobs as jobs_repo
 from app.repository.db import connect
 
+from app.jobs.embed import pending_work, run_embed_job
+
 router = APIRouter()
 
 
 @router.post("/jobs/classify", status_code=202, summary="Start the image tagging batch job")
 def start_classify(background_tasks: BackgroundTasks):
     with connect() as conn:
-        if jobs_repo.running_job(conn):
+        if jobs_repo.running_job(conn , "classify"):
             return JSONResponse(status_code=409, content={"error": "a classify job is already running"})
         total = len(images_repo.pending_images(conn))
         job_id = jobs_repo.create_job(conn, "classify", total)
     background_tasks.add_task(run_classify_job, job_id)
     return {"job_id": job_id, "total": total, "status": "running"}
 
+@router.post("/jobs/embed", status_code=202, summary="Embed all images and posts")
+def start_embed(background_tasks: BackgroundTasks):
+    with connect() as conn:
+        if jobs_repo.running_job(conn, "embed"):
+            return JSONResponse(status_code=409, content={"error": "an embed job is already running"})
+        total = len(pending_work(conn))
+        job_id = jobs_repo.create_job(conn, "embed", total)
+    background_tasks.add_task(run_embed_job, job_id)
+    return {"job_id": job_id, "total": total, "status": "running"}
 
 @router.get("/jobs/{job_id}", summary="Progress of a job")
 def get_job(job_id: int):

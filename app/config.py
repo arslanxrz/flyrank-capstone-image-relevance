@@ -27,3 +27,5 @@ SIM_THRESHOLD = float(os.getenv("SIM_THRESHOLD" , "0.60"))
 GEMINI_EMBEDDING_MODEL = os.getenv("GEMINI_EMBEDDING_MODEL", "")
 
 EMBED_BATCH_SIZE = int(os.getenv("EMBED_BATCH_SIZE", "1"))
+
+EMBED_DELAY_SECONDS = float(os.getenv("EMBED_DELAY_SECONDS", "1"))

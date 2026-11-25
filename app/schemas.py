@@ -1,5 +1,6 @@
 from typing import Literal
 from pydantic import BaseModel , field_validator , Field
+from typing import Literal, get_args
 
 Category = Literal["animal", "landscape", "object", "food", "other"]
 SubjectKey = Literal["red fox", "wolf", "dog", "jackal" , "bear", "deer", "other"]
@@ -29,3 +30,14 @@ class PostIn(BaseModel):
     id: int
     title: str = Field(min_length=1)
     body: str = Field(min_length=1)
+    
+
+PostSubjectKey = Literal[(*get_args(SubjectKey), "unspecified")]
+
+class PostSubject(BaseModel):
+    subject_key: PostSubjectKey
+
+    @field_validator("subject_key", mode="before")
+    @classmethod
+    def clean(cls, v):
+        return v.strip().lower() if isinstance(v, str) else v

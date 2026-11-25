@@ -29,3 +29,14 @@ def list_posts(conn) -> list[dict]:
 
 def get_post(conn, post_id: int):
     return conn.execute("SELECT * FROM posts WHERE id = %s", (post_id,)).fetchone()
+
+def posts_needing_subject(conn) -> list[dict]:
+    return conn.execute(
+        "SELECT id, title, body FROM posts WHERE expected_subject_key IS NULL ORDER BY id"
+    ).fetchall()
+
+
+def save_expected_subject(conn, post_id: int, subject_key: str) -> None:
+    conn.execute(
+        "UPDATE posts SET expected_subject_key = %s WHERE id = %s", (subject_key, post_id)
+    )

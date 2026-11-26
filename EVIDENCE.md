@@ -54,3 +54,74 @@ ok | count |   sum
  f  |   242 | 0.000000
  t  |    54 | 0.000000
 (2 rows)
+
+## Phase 3: Matching engine
+
+Outputs are trimmed to the relevant fields. Thresholds were still the placeholder values (similarity 0.60, confidence 0.60).
+
+### Guard and ranking tests
+```
+$ docker compose run --rm api python -m pytest tests -q
+24 passed in 0.08s
+```
+
+### A fox post ranks a fox image first
+`GET /posts/8/images`
+```json
+{"post_id":8,"expected_subject":"red fox","status":"match",
+ "suggestions":[
+  {"rank":1,"file_name":"fox_01.jpg","similarity":0.8802,"verdict":"accepted"},
+  {"rank":2,"file_name":"fox_10.jpg","similarity":0.7944,"verdict":"accepted"},
+  {"rank":3,"file_name":"fox_03.jpg","similarity":0.7922,"verdict":"accepted"}],
+ "rejected":[
+  {"rank":11,"file_name":"wolf_05.jpg","similarity":0.7026,"reason":"Subject mismatch: expected red fox, detected wolf"},
+  {"rank":13,"file_name":"jackal_01.jpg","similarity":0.6831,"reason":"Subject mismatch: expected red fox, detected jackal"}]}
+```
+
+### A wolf forced onto a fox post is rejected
+`GET /posts/8/images?force_image_id=397`
+```json
+{"post_id":8,"expected_subject":"red fox","forced":true,"status":"no_confident_match",
+ "rejected":[{"file_name":"wolf_06.jpg","subject_key":"wolf","confidence":0.95,"similarity":0.6674,
+              "verdict":"rejected","reason":"Subject mismatch: expected red fox, detected wolf"}]}
+```
+The wolf's similarity (0.667) and confidence (0.95) both passed the placeholder thresholds. Only the subject check rejected it.
+
+### A post about something not in the library gets no match
+`GET /posts/99/images` (penguins)
+```json
+{"post_id":99,"expected_subject":"other","status":"no_confident_match","suggestions":[],
+ "rejected":[{"file_name":"fox_01.jpg","similarity":0.598,
+              "reason":"Subject not covered: the post is about something the image library cannot identify"}]}
+```
+
+### A post that names no species skips the subject check
+`GET /posts/11/images`: `expected_subject` is `unspecified`, and `wolf_07.jpg` is the first accepted suggestion (similarity 0.849).
+
+### Known failure: right species, wrong scene
+`GET /posts/12/images` (a fox in a desert, no such image exists) returns `"status":"match"` with `fox_05.jpg` at 0.7692. The subject check passes because foxes exist, and 0.7692 is above the placeholder threshold of 0.60. The best wrong score (0.769) is below the lowest correct match seen in the ranking (0.808), so a tuned threshold should be able to reject it. This is fixed in Phase 4.
+
+### Clean errors, no 500s
+```
+GET /posts/9999/images                  -> 404 {"error":"Post 9999 not found"}
+GET /posts/8/images?limit=0             -> 422
+GET /posts/8/images?force_image_id=99999 -> 404 {"error":"Image 99999 not found or not embedded"}
+```
+
+### Reruns make no new AI calls
+```
+POST /jobs/embed     -> {"total":0}
+POST /jobs/subjects  -> {"total":0}
+```
+Repeating `GET /posts/8/images` left `suggestions` at 22 rows (the second request updated the same rows).
+
+### Every AI call has a cost row
+```
+   kind    | ok | count
+-----------+----+-------
+ embedding | t  |    54
+ text      | t  |    14
+ vision    | f  |   242
+ vision    | t  |    54
+```
+The failed vision calls are `429` rate-limit attempts from the first tagging runs. They are logged too.

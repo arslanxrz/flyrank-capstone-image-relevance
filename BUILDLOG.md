@@ -46,10 +46,16 @@ How an AI assistant (Claude) was used on this project: where it helped, where it
 - **Batching.** The first embedding service sent several texts in one request and expected one vector per text. With `gemini-embedding-2`, three texts came back as a single vector, apparently combined into one. The service had a check that the number of vectors matches the number of texts, so it failed immediately with a clear message instead of storing identical vectors for different texts.
   - Fix: one text per request. This costs more calls (about 54 for 14 posts and 40 images), which is acceptable.
   - I kept `gemini-embedding-2` and did not switch to `gemini-embedding-001`, because the test showed the model itself works well with one text per request.
+- **One value for two situations.** The first guard design used `other` both for a post that names no species and for a post about something the library lacks. A penguin post would then have skipped the subject check and relied on similarity alone. Unrelated images score around 0.6 against a post, so one could have passed. I split it into `unspecified` (skip the subject check) and `other` (reject everything) and added a test.
+
 
 **What I observed**
 - First test, using a post-style query and two image-style descriptions: the fox image scored 0.861 and the dog image scored 0.657. Vector size is 3072.
 - The dog score is above the placeholder similarity threshold of 0.60, so similarity alone would not reject a dog for a fox post. This is why the subject check comes first. The real threshold is tuned in Phase 4 with the eval set.
+- Ranking put the correct image first for all 12 labeled posts, with scores from 0.808 to 0.895.
+- Look-alikes rank high. A wolf appeared at rank 4 for a dog post, and a jackal near the top for a fox post. Only the subject check removes them, because a wolf's similarity to a fox post (0.667) was above the placeholder threshold.
+- The best wrong score for post 12 (0.769) is below the lowest correct score (0.808), so the threshold has room to separate them, but the gap is only about 0.04 on a small sample.
+- A post that names no species (`unspecified`) is only protected by the similarity and confidence checks. A bear scored 0.704 against the wolf post, so it would pass if more results were requested.
 
 **Limitation**
 - The embedding API response does not report token usage, so `input_tokens` in `ai_calls` for embeddings is an estimate (characters divided by 4). Cost is 0 on the free tier either way.

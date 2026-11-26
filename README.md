@@ -7,6 +7,7 @@ A vision model tags each image, embeddings rank images against a post, and a mis
 > **Status:** Phase 1 (design) complete. Implementation starts in Phase 2.
 
 > **Status:** Phase 2 (image understanding) complete: all 40 images are tagged and every AI call is logged with its cost. Embeddings, ranking and the mismatch guard come in Phase 3.
+> **Status:** Phase 3 (matching engine) complete: images are tagged and embedded, posts are matched by meaning, and a mismatch guard rejects wrong-species and uncovered-subject results with readable reasons. Review endpoints, threshold tuning and the evaluation come in Phase 4.
 
 ## How it works
 
@@ -45,13 +46,22 @@ Open `.env` and set:
 | `MAX_CALLS` | the batch job stops after this many AI calls (budget guard) |
 | `CALL_DELAY_SECONDS` | pause between images, to stay under the free-tier rate limit |
 | `CONF_THRESHOLD` | images with confidence below this are flagged `low_confidence` |
+| `GEMINI_EMBEDDING_MODEL` | embedding model (this project uses gemini-embedding-2) |
+| `GEMINI_TEXT_MODEL` | optional, defaults to the vision model |
+| `EMBED_BATCH_SIZE` | keep at 1: this model returns one combined vector for several texts |
+| `EMBED_DELAY_SECONDS` | pause between embedding calls |
+| `SIM_THRESHOLD` | minimum similarity for the guard (placeholder until Phase 4) |
 
 Then start the stack, load the images, and tag them:
 
 ```bash
 docker compose up --build -d
 docker compose run --rm api python -m scripts.seed
-curl -X POST http://localhost:8000/jobs/classify
+docker compose run --rm api python -m scripts.seed_posts
+curl -X POST http://localhost:8000/jobs/classify    # tag images (repeat until total is 0)
+curl -X POST http://localhost:8000/jobs/subjects    # find each post's subject
+curl -X POST http://localhost:8000/jobs/embed       # embed images and posts
+curl http://localhost:8000/posts/8/image            # ranked, guarded suggestions
 ```
 
 Check progress with `curl http://localhost:8000/jobs/<job_id>`, and see every AI call with `curl http://localhost:8000/costs`. API docs are at http://localhost:8000/docs.
@@ -66,6 +76,9 @@ The job is **idempotent**: images that already have a valid result are skipped, 
 | POST | `/jobs/classify` | start the image tagging job (`409` if one is already running) |
 | GET | `/jobs/{id}` | job progress: total, done, failed, status |
 | GET | `/costs` | log of every AI call with tokens and cost |
+| POST | `/jobs/embed` | embed images and posts (idempotent) |
+| POST | `/jobs/subjects` | find the expected subject of each post |
+| GET | `/posts/{id}/images` | ranked suggestions after the guard, or "no confident match" with reasons. ?limit= sets the count and ?force_image_id= judges one specific image | 
 
 The ranking and review endpoints are added in Phases 3 and 4.
 
@@ -95,6 +108,9 @@ EVIDENCE.md          proof for each requirement
 
 - The free tier rate-limits requests, so tagging all images can take several runs.
 - The model's confidence is self-reported.
+- Similarity thresholds are still placeholders, so a right-species but wrong-scene image can be accepted (for example a fox in a desert gets a fox from the library). Tuning comes in Phase 4.
+- A post that names no species is protected only by the similarity and confidence checks.
+- Embedding token counts are an estimate, because the embedding API does not report them.
 
 More limitations are added as the project grows.
 

@@ -46,3 +46,24 @@ def save_post_vector(conn, post_id: int, model: str, vector: list[float]) -> Non
         """,
         (post_id, model, vector),
     )
+
+def get_post_vector(conn, post_id: int):
+    return conn.execute(
+        "SELECT model, vector FROM post_vectors WHERE post_id = %s", (post_id,)
+    ).fetchone()
+
+def images_with_vectors(conn, model:str) -> list[dict]:
+    """Tagged images that have a vector from this model. Low-confidence images are
+    included on purpose: the guard rejects them with a visible reason."""
+
+    return conn.execute(
+        """
+        SELECT i.id, i.file_name, m.subject_key, m.confidence, m.status, v.vector
+        FROM images i
+        JOIN image_metadata m ON m.image_id = i.id AND m.status IN ('ok', 'low_confidence')
+        JOIN image_vectors v ON v.image_id = i.id
+        WHERE v.model = %s
+        ORDER BY i.id
+        """,
+        (model, ),
+    ).fetchall()

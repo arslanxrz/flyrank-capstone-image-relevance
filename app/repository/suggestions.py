@@ -14,3 +14,9 @@ def save_suggestion(conn, post_id: int, image_id: int, similarity: float,
         (post_id, image_id, similarity, verdict, reason),
     ).fetchone()
     return row["id"]
+
+def get_suggestion(conn, suggestion_id: int):
+    return conn.execute(
+        "SELECT id, post_id, image_id, similarity, verdict, reason FROM suggestions WHERE id = %s",
+        (suggestion_id,),
+        ).fetchone()

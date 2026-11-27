@@ -120,6 +120,13 @@ The guard lives in its own module (`app/services/guard.py`) with no database or 
 
 Bad input returns a clean 4xx (`400`, `404`, `422`), never a 500. Secrets (the Gemini API key) are read from the environment and never logged.
 
+### Review rules
+
+- A review is a human decision on one suggestion: `approved` or `rejected`, with an optional note of up to 500 characters.
+- Reviews are a history. Each change of mind adds a row, and the latest one counts. Repeating the same decision adds nothing.
+- A suggestion the guard rejected cannot be approved (`409`): a human cannot override the guard through this endpoint. Rejecting any suggestion is allowed.
+- An unknown suggestion returns `404`.
+
 ## 9. Layers
 
 ```

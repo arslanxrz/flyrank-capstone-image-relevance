@@ -41,3 +41,13 @@ class PostSubject(BaseModel):
     @classmethod
     def clean(cls, v):
         return v.strip().lower() if isinstance(v, str) else v
+
+class ReviewIn(BaseModel):
+    note: str | None = Field(default=None, max_length=500)
+
+    @field_validator("note")
+    @classmethod
+    def clean_note(cls, v):
+        if v is None:
+            return None
+        return v.strip() or None

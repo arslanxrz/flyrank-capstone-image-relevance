@@ -1,4 +1,5 @@
-from app.services.guard import UNSPECIFIED, check_candidate
+from app.services.guard import UNSPECIFIED, check_candidate , explain_candidate
+import pytest
 
 
 def run(**overrides):
@@ -68,3 +69,21 @@ def test_post_about_uncovered_subject_rejects_everything():
     result = run(expected_subject="other", image_subject="other", similarity=0.95)
     assert not result.accepted
     assert result.check == "subject"
+
+CASES = [
+    dict(expected_subject="red fox", image_subject="red fox", similarity=0.80, image_confidence=0.90),
+    dict(expected_subject="red fox", image_subject="wolf", similarity=0.90, image_confidence=0.90),
+    dict(expected_subject="red fox", image_subject="red fox", similarity=0.40, image_confidence=0.90),
+    dict(expected_subject="red fox", image_subject="red fox", similarity=0.80, image_confidence=0.10),
+    dict(expected_subject="unspecified", image_subject="wolf", similarity=0.80, image_confidence=0.90),
+    dict(expected_subject="other", image_subject="other", similarity=0.95, image_confidence=0.90),
+]
+
+
+@pytest.mark.parametrize("case", CASES)
+def test_explanation_agrees_with_the_guard(case):
+    checks = explain_candidate(**case, sim_threshold=0.6, conf_threshold=0.6)
+    result = check_candidate(**case, sim_threshold=0.6, conf_threshold=0.6)
+    assert all(c.passed for c in checks) == result.accepted
+    if not result.accepted:
+        assert next(c.name for c in checks if not c.passed) == result.check

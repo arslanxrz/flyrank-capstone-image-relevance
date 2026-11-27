@@ -6,6 +6,8 @@ from app.repository import suggestions as suggestions_repo
 from app.repository.db import connect
 from app.schemas import ReviewIn
 from app.services.review import check_review
+from app.config import CONF_THRESHOLD, SIM_THRESHOLD
+from app.services.why import build_why
 
 router = APIRouter()
 
@@ -53,3 +55,14 @@ def approve(suggestion_id: int, body: ReviewIn | None = None):
 @router.post("/suggestions/{suggestion_id}/reject", summary="Reject a suggestion")
 def reject(suggestion_id: int, body: ReviewIn | None = None):
     return _review(suggestion_id, "rejected", body)
+
+@router.get("/suggestions/{suggestion_id}/why",
+            summary="Explain why an image was chosen or refused")
+def why(suggestion_id: int):
+    with connect() as conn:
+        row = suggestions_repo.get_suggestion_detail(conn, suggestion_id)
+        if row is None:
+            return JSONResponse(status_code=404,
+                                content={"error": f"Suggestion {suggestion_id} not found"})
+        reviews = reviews_repo.list_reviews(conn, suggestion_id)
+    return build_why(row, reviews, SIM_THRESHOLD, CONF_THRESHOLD)

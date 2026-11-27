@@ -117,6 +117,7 @@ The guard lives in its own module (`app/services/guard.py`) with no database or 
 | POST | `/suggestions/{id}/approve` | human approves a suggestion | 4 |
 | POST | `/suggestions/{id}/reject` | human rejects a suggestion | 4 |
 | GET | `/suggestions/{id}/why` | why an image was chosen or refused | 4 |
+| GET | `/suggestions/{id}/why` | explains a stored suggestion without any AI call: the post and its expected subject, the image's tags and confidence, the stored similarity, and each guard check as pass or fail. It shows the stored verdict next to a re-check with the current thresholds and tags, and warns when they disagree, or when an approved suggestion would now be rejected.
 
 Bad input returns a clean 4xx (`400`, `404`, `422`), never a 500. Secrets (the Gemini API key) are read from the environment and never logged.
 

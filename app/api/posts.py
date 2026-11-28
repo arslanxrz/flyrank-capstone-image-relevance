@@ -39,7 +39,8 @@ def _save(conn, post_id: int, ev) -> dict:
             summary="Ranked image suggestions, checked by the mismatch guard")
 def suggest_images(post_id: int,
                    limit: int = Query(3, ge=1, le=10),
-                   force_image_id: int | None = None):
+                   force_image_id: int | None = None,
+                   force_image: str | None = Query(None, max_length=200)):
     with connect() as conn:
         post = posts_repo.get_post(conn, post_id)
         if post is None:
@@ -57,13 +58,15 @@ def suggest_images(post_id: int,
 
         evaluated = evaluate_ranked(
             post["expected_subject_key"], rank_images(post_vector["vector"], images))
-
-        if force_image_id is not None:
-            # Diagnostic: judge one specific image. It still goes through the guard.
-            chosen = [e for e in evaluated if e.candidate.image_id == force_image_id]
+        
+        forced = force_image_id is not None or force_image is not None
+        if forced:
+            chosen = [e for e in evaluated
+                      if e.candidate.image_id == force_image_id or e.candidate.file_name == force_image]
             if not chosen:
                 return JSONResponse(status_code=404, content={
-                    "error": f"Image {force_image_id} not found or not embedded"})
+                    "error": "Image not found or not embedded"})
+                    
             accepted = [e for e in chosen if e.guard.accepted]
             rejected = [e for e in chosen if not e.guard.accepted]
         else:
@@ -76,7 +79,7 @@ def suggest_images(post_id: int,
         "post_id": post["id"],
         "post_title": post["title"],
         "expected_subject": post["expected_subject_key"],
-        "forced": force_image_id is not None,
+        "forced": forced,
         "status": "match" if accepted_items else "no_confident_match",
         "message": None if accepted_items else
                    "No confident match: no image passed the guard. See the reasons below.",
@@ -84,3 +87,10 @@ def suggest_images(post_id: int,
         "suggestions": accepted_items,
         "rejected": rejected_items,
     }
+
+@router.get("/posts", summary="List posts with their expected subject")
+def list_posts():
+    with connect() as conn:
+        rows = posts_repo.list_posts(conn)
+    return [{"id": r["id"], "title": r["title"], "expected_subject": r["expected_subject_key"]}
+            for r in rows]

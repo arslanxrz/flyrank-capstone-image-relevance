@@ -1,5 +1,23 @@
 # Evidence
 
+| # | Requirement (brief, Section 6) | Proof |
+|---|---|---|
+| 1 | Vision output is schema-validated, invalid output never trusted | Schema validation |
+| 2 | Low-confidence classifications are flagged | Phase 2: low-confidence image |
+| 3 | Batch background job with retries | Retries and failure alerts |
+| 4 | Costs tracked per call | Every AI call has a cost row |
+| 5 | Embeddings stored, posts return ranked suggestions | Phase 3: a fox post ranks a fox first |
+| 6 | Equivalent concepts match ("red fox" and "Vulpes vulpes") | Semantic matching |
+| 7 | The wolf on a fox post provably fails | A wolf forced onto a fox post |
+| 8 | Rejections explain themselves | same section, and Review workflow |
+| 9 | "No confident match" with reasons | A post about something not in the library |
+| 10 | Database models with the required indexes | Database models and indexes |
+| 11 | Validated endpoints, review workflow exists | Review workflow, Validation at the boundary |
+| 12 | Labeled eval measures top-1 precision, number in README | Evaluation |
+| 13 | README with diagram, required files present | Submission pack |
+
+Shared requirements: layered architecture (Layered architecture), validation at the boundary (Validation at the boundary), failure alert (Retries and failure alerts), persistence and migrations (Database models and indexes; there are no users or tenants, so tenant isolation does not apply), idempotency (Phase 2 and Phase 3 reruns), secrets (Secrets and repository hygiene), cost tracking and budget guard (cost rows, and the budget guard test).
+
 ## Phase 2: Image understanding
 
 ### Every image is tagged
@@ -67,7 +85,7 @@ Outputs are trimmed to the relevant fields. Thresholds were still the placeholde
 ### Guard and ranking tests
 ```
 $ docker compose run --rm api python -m pytest tests -q
-24 passed in 0.08s
+72 passed in 1.25s
 ```
 
 ### A fox post ranks a fox image first
@@ -254,7 +272,7 @@ All 14 posts are right between 0.77 and 0.80. Below that, post 12 is falsely acc
 ### After tuning, main eval set (tuned on these 14 posts, so this number is optimistic)
 ```
 docker compose run --rm api python -m scripts.eval
-                                                          0.1s
+                                                         
 similarity threshold 0.79, confidence threshold 0.60
 
 

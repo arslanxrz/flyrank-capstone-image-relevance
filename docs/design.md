@@ -161,6 +161,7 @@ GET /posts/{id}/images --> similarity ranking --> mismatch guard
   - Posts 8 and 13 both involve a red fox in snow, and only the details separate them.
   - Post 12 (a fox in a desert) passes the subject check, because foxes exist in the library. Only the similarity threshold can reject it. If it cannot, that is recorded as a limitation.
 - `scripts/eval.py` is read-only (no AI calls, no database writes). It takes the first image that passes the guard for each post and reports two numbers: **top-1 precision** over the labeled posts, and **correct refusals** over the posts with no correct image. Both must be reported, because precision alone ignores false accepts (an answer given for a post that has none). `--sweep` shows both numbers across a range of similarity thresholds, and `--sim` and `--conf` try single values.
+- **Threshold tuning:** `SIM_THRESHOLD` is chosen with `scripts/eval.py --sweep` on the main eval set, then frozen and checked once on held-out posts (`data/heldout_posts.json`, `data/heldout_eval_set.json`). The held-out posts are new posts over the same image library, so they test new wording, not new images. The tuned value is reported with both numbers.
 
 
 ## 11. Stack and run

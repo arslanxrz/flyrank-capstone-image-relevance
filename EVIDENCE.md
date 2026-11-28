@@ -202,3 +202,95 @@ docker compose exec db psql -U postgres -d imagedb -c "SELECT (SELECT count(*) F
       364 |          30
 (1 row)
 ```
+
+### Threshold tuning
+
+Sweep of the similarity threshold on the main eval set (confidence fixed at 0.60):
+
+```
+docker compose run --rm api python -m scripts.eval --sweep
+
+sim    correct   wrong  missed  refused  false_acc  total
+0.60   12        0      0       1        1          13
+0.61   12        0      0       1        1          13
+0.62   12        0      0       1        1          13
+0.63   12        0      0       1        1          13
+0.64   12        0      0       1        1          13
+0.65   12        0      0       1        1          13
+0.66   12        0      0       1        1          13
+0.67   12        0      0       1        1          13
+0.68   12        0      0       1        1          13
+0.69   12        0      0       1        1          13
+0.70   12        0      0       1        1          13
+0.71   12        0      0       1        1          13
+0.72   12        0      0       1        1          13
+0.73   12        0      0       1        1          13
+0.74   12        0      0       1        1          13
+0.75   12        0      0       1        1          13
+0.76   12        0      0       1        1          13
+0.77   12        0      0       2        0          14
+0.78   12        0      0       2        0          14
+0.79   12        0      0       2        0          14
+0.80   12        0      0       2        0          14
+0.81   11        0      1       2        0          13
+0.82   11        0      1       2        0          13
+0.83   11        0      1       2        0          13
+0.84   10        0      2       2        0          12
+0.85   6         0      6       2        0          8
+0.86   5         0      7       2        0          7
+0.87   4         0      8       2        0          6
+0.88   3         0      9       2        0          5
+0.89   1         0      11      2        0          3
+0.90   0         0      12      2        0          2
+0.91   0         0      12      2        0          2
+0.92   0         0      12      2        0          2
+0.93   0         0      12      2        0          2
+0.94   0         0      12      2        0          2
+0.95   0         0      12      2        0          2
+```
+
+All 14 posts are right between 0.77 and 0.80. Below that, post 12 is falsely accepted (its best wrong score is 0.7692). Above it, post 7 is missed (its correct score is 0.808). I chose **0.79**, near the middle, and committed it before looking at any held-out posts (see the commit order in `git log`). The confidence threshold stays at 0.60: every image except `hard_01` (0.10) scores 0.88 or higher, so it only separates that one image.
+
+### After tuning, main eval set (tuned on these 14 posts, so this number is optimistic)
+```
+docker compose run --rm api python -m scripts.eval
+                                                          0.1s
+similarity threshold 0.79, confidence threshold 0.60
+
+
+post  expected     correct        answer         sim    result
+1     deer         deer_01.jpg    deer_01.jpg    0.857  correct
+2     bear         bear_01.jpg    bear_01.jpg    0.875  correct
+3     red fox      fox_04.jpg     fox_04.jpg     0.884  correct
+4     wolf         wolf_07.jpg    wolf_07.jpg    0.849  correct
+5     dog          dog_01.jpg     dog_01.jpg     0.841  correct
+6     deer         deer_04.jpg    deer_04.jpg    0.850  correct
+7     bear         bear_03.jpg    bear_03.jpg    0.808  correct
+8     red fox      fox_01.jpg     fox_01.jpg     0.880  correct
+9     dog          dog_07.jpg     dog_07.jpg     0.836  correct
+10    jackal       jackal_01.jpg  jackal_01.jpg  0.895  correct
+11    unspecified  wolf_07.jpg    wolf_07.jpg    0.849  correct
+12    red fox      None           None           -      correct_refusal
+13    red fox      fox_10.jpg     fox_10.jpg     0.864  correct
+99    other        None           None           -      correct_refusal
+
+top-1 precision:  12/12 = 100.0%   (wrong image: 0, no match: 0)
+correct refusals: 2/2   (false accepts: 0)
+```
+
+### Held-out posts (5 new posts, scored once after the threshold was frozen)
+```
+docker compose run --rm api python -m scripts.eval --eval-file data/heldout_eval_set.json
+
+imilarity threshold 0.79, confidence threshold 0.60
+
+post  expected     correct        answer         sim    result
+101   red fox      fox_02.jpg     fox_02.jpg     0.900  correct
+102   dog          dog_04.jpg     dog_04.jpg     0.859  correct
+103   bear         bear_05.jpg    bear_05.jpg    0.816  correct
+104   deer         deer_03.jpg    deer_03.jpg    0.842  correct
+105   bear         None           None           -      correct_refusal
+
+top-1 precision:  4/4 = 100.0%   (wrong image: 0, no match: 0)
+correct refusals: 1/1   (false accepts: 0)
+```

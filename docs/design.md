@@ -36,7 +36,7 @@ Tables are created by numbered SQL migrations in `migrations/`, applied automati
 | `ai_calls` | id, kind (`vision` / `embedding` / `text`), model, image_id, post_id, input_tokens, output_tokens, cost_usd, ok, error, created_at | one row per AI call, including failed attempts |
 | `jobs` | id, kind (`classify` / `embed` / `subjects`), status (`running` / `done` / `stopped` / `failed`), total, done, failed, note, started_at, finished_at | batch progress |
 
-**Indexes:** all foreign keys, `image_metadata(status)`, `ai_calls(created_at)`. The unique key on `suggestions (post_id, image_id)` also serves lookups by `post_id`.
+**Indexes:** every foreign key (`images.file_name` unique, `image_metadata.image_id` unique, `suggestions (post_id, image_id)` unique and `suggestions (image_id)`, `reviews (suggestion_id, id)`, `ai_calls (image_id)` and `(post_id)`), plus `image_metadata (status)`, `ai_calls (created_at)` and `jobs (kind, status)` for the "is a job already running" check.
 
 **Vectors** are stored as `float8[]` columns (3072 numbers each, from `gemini-embedding-2`), together with the model name. Cosine similarity is computed in Python, since the corpus is about 40 images. No vector database or pgvector is needed.
 

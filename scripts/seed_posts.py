@@ -28,6 +28,7 @@ def main() -> None:
     parser = argparse.ArgumentParser()
     parser.add_argument("--posts", default=str(DATA_DIR / "posts.json"))
     parser.add_argument("--eval", default=str(DATA_DIR / "eval_set.json"))
+    parser.add_argument("--no-eval-check", action="store_true")
     args = parser.parse_args()
 
     run_migrations()
@@ -41,7 +42,8 @@ def main() -> None:
 
     print(f"posts found={len(posts)} added={counts['added']} "
           f"changed={counts['changed']} unchanged={counts['unchanged']}")
-    check_eval(Path(args.eval), {post.id for post in posts})
+    if not args.no_eval_check:
+        check_eval(Path(args.eval), {post.id for post in posts})
 
 
 if __name__ == "__main__":

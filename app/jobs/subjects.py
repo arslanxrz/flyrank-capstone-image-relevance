@@ -8,11 +8,12 @@ from app.repository import posts as posts_repo
 from app.repository.db import connect
 from app.services.costs import cost_usd
 from app.services.post_subject import extract_subject
+from app.jobs.common import close_job
 
 logger = logging.getLogger(__name__)
 
 
-def run_subject_job(job_id: int) -> None:
+def run_subject_job(job_id: int) -> str:
     status, note = "done", None
     calls_made = 0
     rate_limited_in_a_row = 0
@@ -53,5 +54,5 @@ def run_subject_job(job_id: int) -> None:
         logger.exception("subject job %s crashed", job_id)
         status, note = "failed", type(error).__name__
     finally:
-        with connect() as conn:
-            jobs_repo.finish(conn, job_id, status, note)
+        close_job(job_id, "classify", status, note)
+    return status

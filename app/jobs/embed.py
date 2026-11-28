@@ -8,6 +8,7 @@ from app.repository import vectors as vectors_repo
 from app.repository.db import connect
 from app.services.costs import cost_usd
 from app.services.embeddings import embed_text, image_text, post_text
+from app.jobs.common import close_job
 
 logger = logging.getLogger(__name__)
 
@@ -21,7 +22,7 @@ def pending_work(conn) -> list[tuple[str, int, str]]:
     )
 
 
-def run_embed_job(job_id: int) -> None:
+def run_embed_job(job_id: int) -> str:
     status, note = "done", None
     calls_made = 0
     rate_limited_in_a_row = 0
@@ -67,5 +68,5 @@ def run_embed_job(job_id: int) -> None:
         logger.exception("embed job %s crashed", job_id)
         status, note = "failed", type(error).__name__
     finally:
-        with connect() as conn:
-            jobs_repo.finish(conn, job_id, status, note)
+        close_job(job_id, "classify", status, note)
+    return status

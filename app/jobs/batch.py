@@ -7,12 +7,13 @@ from app.repository import jobs as jobs_repo
 from app.repository.db import connect
 from app.services.costs import cost_usd
 from app.services.vision import describe_image
+from app.jobs.common import close_job
 
 import logging
 logger = logging.getLogger(__name__)
 
 
-def run_classify_job(job_id: int) -> None:
+def run_classify_job(job_id: int) -> str:
     status, note = "done", None
     calls_made = 0
     try:
@@ -50,5 +51,5 @@ def run_classify_job(job_id: int) -> None:
         logger.exception("classify job %s crashed", job_id)
         status, note = "failed", type(error).__name__
     finally:
-        with connect() as conn:
-            jobs_repo.finish(conn, job_id, status, note)
+        close_job(job_id, "classify", status, note)
+    return status

@@ -1,6 +1,7 @@
 from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
+from app.errors import register_error_handlers
 
 from app.api import costs, jobs
 from app.repository import jobs as jobs_repo
@@ -20,6 +21,7 @@ async def lifespan(app: FastAPI):
     yield
 
 app = FastAPI(title="Image Relevance Engine", lifespan=lifespan)
+register_error_handlers(app)
 app.include_router(jobs.router)
 app.include_router(costs.router)
 app.include_router(posts.router)

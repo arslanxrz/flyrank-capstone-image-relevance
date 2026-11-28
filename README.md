@@ -7,6 +7,7 @@ A vision model tags each image, embeddings rank images against a post, and a mis
 > **Status:** Phase 1 (design) complete. Implementation starts in Phase 2.
 
 > **Status:** Phase 2 (image understanding) complete: all 40 images are tagged and every AI call is logged with its cost. Embeddings, ranking and the mismatch guard come in Phase 3.
+
 > **Status:** Phase 3 (matching engine) complete: images are tagged and embedded, posts are matched by meaning, and a mismatch guard rejects wrong-species and uncovered-subject results with readable reasons. Review endpoints, threshold tuning and the evaluation come in Phase 4.
 
 ## How it works
@@ -103,6 +104,17 @@ scripts/             seed script and small test scripts
 BUILDLOG.md          how AI was used, and where it was wrong
 EVIDENCE.md          proof for each requirement
 ```
+
+## Try the probes
+
+| What | Command | Expect |
+|---|---|---|
+| Find a post | `curl http://localhost:8000/posts` | the posts with their expected subject |
+| Fox post ranks a fox first | `curl http://localhost:8000/posts/8/images` | `fox_01.jpg` is the first suggestion, wolves and jackal are in `rejected` |
+| Wolf forced onto the fox post | `curl "http://localhost:8000/posts/8/images?force_image=wolf_06.jpg"` | `no_confident_match`, `Subject mismatch: expected red fox, detected wolf` |
+| No suitable image | `curl http://localhost:8000/posts/99/images` | `no_confident_match`, reasons per candidate |
+| Evaluation | `docker compose run --rm api python -m scripts.eval` | top-1 precision and correct refusals |
+| Costs | `curl http://localhost:8000/costs` | one row per AI call |
 
 ## Limitations
 

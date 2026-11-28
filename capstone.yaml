@@ -1,0 +1,17 @@
+run: docker compose up --build -d
+seed: docker compose run --rm api python -m scripts.prepare
+test: docker compose run --rm api python -m pytest tests -q
+base_url: http://localhost:8000
+
+endpoints:
+  - {method: GET,  path: /health,                                    expect: 200}
+  - {method: GET,  path: /docs,                                      expect: 200}
+  - {method: GET,  path: /posts,                                     expect: 200}
+  - {method: POST, path: /jobs/classify,                             expect: 202}
+  - {method: GET,  path: /costs,                                     expect: 200}
+  # Probe 2: the red fox article ranks the fox image first
+  - {method: GET,  path: "/posts/8/images",                          expect: 200, contains: ['"file_name":"fox_01.jpg"']}
+  # Probe 3: a wolf forced onto the fox post is rejected
+  - {method: GET,  path: "/posts/8/images?force_image=wolf_06.jpg",  expect: 200, contains: ["no_confident_match", "Subject mismatch"]}
+  # Probe 4: a post with no suitable image
+  - {method: GET,  path: "/posts/99/images",                         expect: 200, contains: ["no_confident_match"]}

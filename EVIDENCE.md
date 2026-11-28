@@ -24,25 +24,28 @@ file_name  | subject_key | confidence |     status
 ### Rerun makes no new AI calls
 ```
 docker compose exec db psql -U postgres -d imagedb -c "SELECT count(*) FROM ai_calls WHERE kind='vision';"
-```
+
 count 
 -------
    296
 (1 row)
+```
 
 ```
 curl -X POST http://localhost:8000/jobs/classify
-```
+
 {"job_id":46,"total":0,"status":"running"}
+```
 
 
 ```
 docker compose exec db psql -U postgres -d imagedb -c "SELECT count(*) FROM ai_calls WHERE kind='vision';"
-```
+
 count 
 -------
    296
 (1 row)
+```
 
 
 ### Every AI call has a cost row
@@ -51,7 +54,9 @@ docker compose exec db psql -U postgres -d imagedb -c "SELECT ok, count(*), sum(
 ```
 ok | count |   sum    
 ----+-------+----------
+
  f  |   242 | 0.000000
+
  t  |    54 | 0.000000
 (2 rows)
 
@@ -125,3 +130,75 @@ Repeating `GET /posts/8/images` left `suggestions` at 22 rows (the second reques
  vision    | t  |    54
 ```
 The failed vision calls are `429` rate-limit attempts from the first tagging runs. They are logged too.
+
+## Phase 4: Production layer
+
+### Evaluation baseline, before tuning
+Placeholder thresholds (similarity 0.60, confidence 0.60). `scripts/eval.py` is read-only: it makes no AI calls and writes nothing.
+
+```
+$ docker compose run --rm api python -m scripts.eval
+similarity threshold 0.60, confidence threshold 0.60
+
+post  expected     correct        answer         sim    result
+1     deer         deer_01.jpg    deer_01.jpg    0.857  correct
+2     bear         bear_01.jpg    bear_01.jpg    0.875  correct
+3     red fox      fox_04.jpg     fox_04.jpg     0.884  correct
+4     wolf         wolf_07.jpg    wolf_07.jpg    0.849  correct
+5     dog          dog_01.jpg     dog_01.jpg     0.841  correct
+6     deer         deer_04.jpg    deer_04.jpg    0.850  correct
+7     bear         bear_03.jpg    bear_03.jpg    0.808  correct
+8     red fox      fox_01.jpg     fox_01.jpg     0.880  correct
+9     dog          dog_07.jpg     dog_07.jpg     0.836  correct
+10    jackal       jackal_01.jpg  jackal_01.jpg  0.895  correct
+11    unspecified  wolf_07.jpg    wolf_07.jpg    0.849  correct
+12    red fox      None           fox_05.jpg     0.769  false_accept
+13    red fox      fox_10.jpg     fox_10.jpg     0.864  correct
+99    other        None           None           -      correct_refusal
+
+top-1 precision:  12/12 = 100.0%   (wrong image: 0, no match: 0)
+correct refusals: 1/2   (false accepts: 1)
+```
+
+Precision alone hides the problem. Post 12 (a fox in a desert) has no correct image, but the subject check passes because foxes exist, and 0.769 is above the placeholder threshold, so a wrong image is accepted. The lowest correct score is 0.808 (post 7), so a tuned threshold has room to reject post 12.
+
+### The eval makes no changes
+```
+docker compose exec db psql -U postgres -d imagedb -c "SELECT (SELECT count(*) FROM ai_calls) AS ai_calls, (SELECT count(*) FROM suggestions) AS suggestions;"
+
+ ai_calls | suggestions 
+----------+-------------
+      364 |          30
+(1 row)
+
+
+docker compose run --rm api python -m scripts.eval
+
+similarity threshold 0.60, confidence threshold 0.60
+post  expected     correct        answer         sim    result
+1     deer         deer_01.jpg    deer_01.jpg    0.857  correct
+2     bear         bear_01.jpg    bear_01.jpg    0.875  correct
+3     red fox      fox_04.jpg     fox_04.jpg     0.884  correct
+4     wolf         wolf_07.jpg    wolf_07.jpg    0.849  correct
+5     dog          dog_01.jpg     dog_01.jpg     0.841  correct
+6     deer         deer_04.jpg    deer_04.jpg    0.850  correct
+7     bear         bear_03.jpg    bear_03.jpg    0.808  correct
+8     red fox      fox_01.jpg     fox_01.jpg     0.880  correct
+9     dog          dog_07.jpg     dog_07.jpg     0.836  correct
+10    jackal       jackal_01.jpg  jackal_01.jpg  0.895  correct
+11    unspecified  wolf_07.jpg    wolf_07.jpg    0.849  correct
+12    red fox      None           fox_05.jpg     0.769  false_accept
+13    red fox      fox_10.jpg     fox_10.jpg     0.864  correct
+99    other        None           None           -      correct_refusal
+
+top-1 precision:  12/12 = 100.0%   (wrong image: 0, no match: 0)
+correct refusals: 1/2   (false accepts: 1)
+
+
+docker compose exec db psql -U postgres -d imagedb -c "SELECT (SELECT count(*) FROM ai_calls) AS ai_calls, (SELECT count(*) FROM suggestions) AS suggestions;"
+
+ ai_calls | suggestions 
+----------+-------------
+      364 |          30
+(1 row)
+```
